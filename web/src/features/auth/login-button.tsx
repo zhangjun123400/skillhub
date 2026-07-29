@@ -22,6 +22,7 @@ function OAuthIcon({ provider }: { provider: string }) {
 
 /**
  * Renders OAuth login buttons from the auth-method catalog returned by the backend.
+ * Only Feishu OAuth is supported.
  */
 export function LoginButton({ returnTo }: LoginButtonProps) {
   const { t } = useTranslation()
@@ -36,6 +37,14 @@ export function LoginButton({ returnTo }: LoginButtonProps) {
           <div className="w-5 h-5 rounded-full animate-shimmer mr-3" />
           {t('loginButton.loading')}
         </Button>
+      </div>
+    )
+  }
+
+  if (providers.length === 0) {
+    return (
+      <div className="text-center py-4 text-muted-foreground text-sm">
+        {t('loginButton.noProviders')}
       </div>
     )
   }

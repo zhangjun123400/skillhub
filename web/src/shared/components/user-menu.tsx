@@ -38,7 +38,6 @@ export function UserMenu({ user, triggerClassName }: UserMenuProps) {
   const isAuditor = hasRole('AUDITOR') || hasRole('SUPER_ADMIN')
   const isSuperAdmin = hasRole('SUPER_ADMIN')
   const reviewCenterVisible = canAccessReviewCenter(user.platformRoles, myNamespaces)
-  const canChangePassword = user.canChangePassword === true
   const open = isHovered || isClickOpen
 
   const clearCloseTimer = () => {
@@ -201,11 +200,6 @@ export function UserMenu({ user, triggerClassName }: UserMenuProps) {
             <Link to="/settings/notifications" className={menuItemClassName} onClick={closeMenu}>
               {t('user.menu.notifications')}
             </Link>
-            {canChangePassword ? (
-              <Link to="/settings/security" className={menuItemClassName} onClick={closeMenu}>
-                {t('user.menu.security')}
-              </Link>
-            ) : null}
             <div className="-mx-1 my-1 h-px bg-muted" />
             <button
               type="button"

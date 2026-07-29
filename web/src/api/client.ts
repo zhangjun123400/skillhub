@@ -1,15 +1,10 @@
 import createClient from 'openapi-fetch'
 import type { paths } from './generated/schema'
 import type {
-  ChangePasswordRequest,
-  PasswordResetConfirmRequest,
-  PasswordResetRequest,
   ApiToken,
   CreateTokenRequest,
   CreateTokenResponse,
   MergeConfirmRequest,
-  LocalLoginRequest,
-  LocalRegisterRequest,
   MergeInitiateRequest,
   MergeInitiateResponse,
   MergeVerifyRequest,
@@ -85,13 +80,6 @@ function getApiBaseUrl(): string {
   return getRuntimeConfig().apiBaseUrl ?? ''
 }
 
-function parseBooleanFlag(value: string | undefined): boolean {
-  if (!value) {
-    return false
-  }
-  return ['1', 'true', 'yes', 'on'].includes(value.trim().toLowerCase())
-}
-
 const client = createClient<paths>({ baseUrl: getApiBaseUrl() })
 
 function getCsrfToken(): string | null {
@@ -134,36 +122,6 @@ function isApiEnvelope<T>(value: unknown): value is ApiEnvelope<T> {
 
 export function getCsrfHeaders(headers?: HeadersInit): HeadersInit {
   return withCsrf(headers)
-}
-
-export type SessionBootstrapRuntimeConfig = {
-  enabled: boolean
-  provider?: string
-  auto: boolean
-}
-
-export type DirectAuthRuntimeConfig = {
-  enabled: boolean
-  provider?: string
-}
-
-export function getDirectAuthRuntimeConfig(): DirectAuthRuntimeConfig {
-  const config = getRuntimeConfig()
-  const provider = config.authDirectProvider?.trim()
-  return {
-    enabled: parseBooleanFlag(config.authDirectEnabled) && !!provider,
-    provider: provider || undefined,
-  }
-}
-
-export function getSessionBootstrapRuntimeConfig(): SessionBootstrapRuntimeConfig {
-  const config = getRuntimeConfig()
-  const provider = config.authSessionBootstrapProvider?.trim()
-  return {
-    enabled: parseBooleanFlag(config.authSessionBootstrapEnabled) && !!provider,
-    provider: provider || undefined,
-    auto: parseBooleanFlag(config.authSessionBootstrapAuto),
-  }
 }
 
 type ApiEnvelope<T> = {
@@ -330,56 +288,6 @@ export const authApi = {
       }))
   },
 
-  async localLogin(request: LocalLoginRequest): Promise<User> {
-    return fetchJson<User>('/api/v1/auth/local/login', {
-      method: 'POST',
-      headers: await ensureCsrfHeaders({
-        'Content-Type': 'application/json',
-      }),
-      body: JSON.stringify(request),
-    })
-  },
-
-  async localRegister(request: LocalRegisterRequest): Promise<User> {
-    return fetchJson<User>('/api/v1/auth/local/register', {
-      method: 'POST',
-      headers: await ensureCsrfHeaders({
-        'Content-Type': 'application/json',
-      }),
-      body: JSON.stringify(request),
-    })
-  },
-
-  async changePassword(request: ChangePasswordRequest): Promise<void> {
-    await fetchJson<void>('/api/v1/auth/local/change-password', {
-      method: 'POST',
-      headers: await ensureCsrfHeaders({
-        'Content-Type': 'application/json',
-      }),
-      body: JSON.stringify(request),
-    })
-  },
-
-  async requestPasswordReset(request: PasswordResetRequest): Promise<void> {
-    await fetchJson<void>('/api/v1/auth/local/password-reset/request', {
-      method: 'POST',
-      headers: await ensureCsrfHeaders({
-        'Content-Type': 'application/json',
-      }),
-      body: JSON.stringify(request),
-    })
-  },
-
-  async confirmPasswordReset(request: PasswordResetConfirmRequest): Promise<void> {
-    await fetchJson<void>('/api/v1/auth/local/password-reset/confirm', {
-      method: 'POST',
-      headers: await ensureCsrfHeaders({
-        'Content-Type': 'application/json',
-      }),
-      body: JSON.stringify(request),
-    })
-  },
-
   async logout(): Promise<void> {
     const response = await fetch('/api/v1/auth/logout', {
       method: 'POST',
@@ -390,29 +298,6 @@ export const authApi = {
     }
   },
 
-  async bootstrapSession(provider: string): Promise<User> {
-    return fetchJson<User>('/api/v1/auth/session/bootstrap', {
-      method: 'POST',
-      headers: await ensureCsrfHeaders({
-        'Content-Type': 'application/json',
-      }),
-      body: JSON.stringify({ provider }),
-    })
-  },
-
-  async directLogin(provider: string, request: LocalLoginRequest): Promise<User> {
-    return fetchJson<User>('/api/v1/auth/direct/login', {
-      method: 'POST',
-      headers: await ensureCsrfHeaders({
-        'Content-Type': 'application/json',
-      }),
-      body: JSON.stringify({
-        provider,
-        username: request.username,
-        password: request.password,
-      }),
-    })
-  },
 }
 
 export const accountApi = {

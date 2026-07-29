@@ -47,30 +47,6 @@ export type CreateTokenResponse = Omit<components['schemas']['TokenCreateRespons
   expiresAt?: string
 }
 
-export interface LocalLoginRequest {
-  username: string
-  password: string
-}
-
-export interface LocalRegisterRequest extends LocalLoginRequest {
-  email: string
-}
-
-export interface ChangePasswordRequest {
-  currentPassword: string
-  newPassword: string
-}
-
-export interface PasswordResetRequest {
-  email: string
-}
-
-export interface PasswordResetConfirmRequest {
-  email: string
-  code: string
-  newPassword: string
-}
-
 export type CreateNamespaceRequest = Omit<components['schemas']['NamespaceRequest'], 'slug' | 'displayName'> & {
   slug: string
   displayName: string

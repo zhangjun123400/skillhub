@@ -44,8 +44,18 @@ public class OAuthLoginFlowService {
     }
 
     public AuthenticatedLoginContext loadLoginContext(OAuth2UserRequest request) {
-        OAuth2User upstreamUser = delegate.loadUser(request);
         String registrationId = request.getClientRegistration().getRegistrationId();
+        OAuth2User upstreamUser;
+
+        // Feishu returns user info inline in the token response; skip the
+        // separate user_info HTTP call when user attributes are already present.
+        Map<String, Object> tokenAttrs = request.getAdditionalParameters();
+        if (!tokenAttrs.isEmpty() && tokenAttrs.containsKey("open_id")) {
+            upstreamUser = new org.springframework.security.oauth2.core.user.DefaultOAuth2User(
+                    java.util.Collections.emptyList(), tokenAttrs, "open_id");
+        } else {
+            upstreamUser = delegate.loadUser(request);
+        }
 
         OAuthClaimsExtractor extractor = extractors.get(registrationId);
         if (extractor == null) {

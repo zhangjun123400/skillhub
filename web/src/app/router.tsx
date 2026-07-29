@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ComponentType } from 'react'
-import { createRouter, createRoute, createRootRoute, redirect } from '@tanstack/react-router'
+import { createRouter, createRoute, createRootRoute } from '@tanstack/react-router'
 import { Layout } from './layout'
 import { getCurrentUser } from '@/api/client'
 import { RoleGuard } from '@/shared/components/role-guard'
@@ -64,8 +64,6 @@ function createRoleProtectedRouteComponent<TModule extends Record<string, unknow
 const LandingPage = createLazyRouteComponent(() => import('@/pages/landing'), 'LandingPage')
 const HomePage = createLazyRouteComponent(() => import('@/pages/home'), 'HomePage')
 const LoginPage = createLazyRouteComponent(() => import('@/pages/login'), 'LoginPage')
-const RegisterPage = createLazyRouteComponent(() => import('@/pages/register'), 'RegisterPage')
-const ResetPasswordPage = createLazyRouteComponent(() => import('@/pages/reset-password'), 'ResetPasswordPage')
 const PrivacyPolicyPage = createLazyRouteComponent(() => import('@/pages/privacy'), 'PrivacyPolicyPage')
 const SearchPage = createLazyRouteComponent(() => import('@/pages/search'), 'SearchPage')
 const TermsOfServicePage = createLazyRouteComponent(() => import('@/pages/terms'), 'TermsOfServicePage')
@@ -109,10 +107,6 @@ const MySubscriptionsPage = createLazyRouteComponent(() => import('@/pages/dashb
 const NotificationsPage = createLazyRouteComponent(() => import('@/pages/notifications'), 'NotificationsPage')
 const TokensPage = createLazyRouteComponent(() => import('@/pages/dashboard/tokens'), 'TokensPage')
 const CliAuthPage = createLazyRouteComponent(() => import('@/pages/cli-auth'), 'CliAuthPage')
-const SecuritySettingsPage = createLazyRouteComponent(
-  () => import('@/pages/settings/security'),
-  'SecuritySettingsPage',
-)
 const ProfileSettingsPage = createLazyRouteComponent(
   () => import('@/pages/settings/profile'),
   'ProfileSettingsPage',
@@ -172,21 +166,6 @@ const loginRoute = createRoute({
     reason: typeof search.reason === 'string' ? search.reason : undefined,
   }),
   component: LoginPage,
-})
-
-const registerRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: 'register',
-  validateSearch: (search: Record<string, unknown>) => ({
-    returnTo: typeof search.returnTo === 'string' ? search.returnTo : '',
-  }),
-  component: RegisterPage,
-})
-
-const resetPasswordRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: 'reset-password',
-  component: ResetPasswordPage,
 })
 
 const privacyRoute = createRoute({
@@ -383,13 +362,6 @@ const cliAuthRoute = createRoute({
   },
 })
 
-const settingsSecurityRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: 'settings/security',
-  beforeLoad: requireAuth,
-  component: SecuritySettingsPage,
-})
-
 const settingsProfileRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'settings/profile',
@@ -402,15 +374,6 @@ const settingsNotificationsRoute = createRoute({
   path: 'settings/notifications',
   beforeLoad: requireAuth,
   component: NotificationSettingsPage,
-})
-
-const settingsAccountsRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: 'settings/accounts',
-  beforeLoad: async (ctx) => {
-    await requireAuth(ctx)
-    throw redirect({ to: '/settings/security' })
-  },
 })
 
 const adminUsersRoute = createRoute({
@@ -438,8 +401,6 @@ const routeTree = rootRoute.addChildren([
   landingRoute,
   skillsRoute,
   loginRoute,
-  registerRoute,
-  resetPasswordRoute,
   privacyRoute,
   searchRoute,
   termsRoute,
@@ -463,10 +424,8 @@ const routeTree = rootRoute.addChildren([
   dashboardNotificationsRoute,
   dashboardTokensRoute,
   cliAuthRoute,
-  settingsSecurityRoute,
   settingsProfileRoute,
   settingsNotificationsRoute,
-  settingsAccountsRoute,
   adminUsersRoute,
   adminAuditLogRoute,
   adminLabelsRoute,

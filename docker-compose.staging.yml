@@ -40,8 +40,6 @@ services:
       BOOTSTRAP_ADMIN_PASSWORD: "Admin@staging2026"
       BOOTSTRAP_ADMIN_DISPLAY_NAME: Admin
       BOOTSTRAP_ADMIN_EMAIL: admin@skillhub.local
-      OAUTH2_GITHUB_CLIENT_ID: local-placeholder
-      OAUTH2_GITHUB_CLIENT_SECRET: local-placeholder
       SKILLHUB_DOWNLOAD_ANON_COOKIE_SECRET: staging-download-secret-32-bytes
       SKILLHUB_SECURITY_SCANNER_ENABLED: "true"
       SKILLHUB_SECURITY_SCANNER_URL: http://skill-scanner:8000
